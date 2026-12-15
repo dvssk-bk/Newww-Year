@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>С Новым 2027 годом!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(1200px 900px at 50% 15%, #1a2350 0%, #080b1c 55%, #04050d 100%);
+    font-family: Nunito, "Segoe UI", system-ui, sans-serif;
+    overflow: hidden;
+  }
+  .stage { padding: 10px; display: grid; place-items: center; }
+
+  .card {
+    position: relative;
+    width: min(calc(94svh * 0.5625), 94vw);
+    aspect-ratio: 9 / 16;
+    border-radius: 26px;
+    overflow: hidden;
+    background: #0a0f26;
+    isolation: isolate;
+    box-shadow:
+      0 30px 90px rgba(0, 0, 0, 0.65),
+      0 0 0 1px rgba(150, 180, 255, 0.14) inset,
+      0 0 60px rgba(90, 130, 255, 0.12);
+  }
+
+  #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+
+  /* ---------- снег ---------- */
+  .snow {
+    position: absolute; inset: 0; overflow: hidden;
+    pointer-events: none; border-radius: inherit; z-index: 2;
+  }
+  .flake {
+    position: absolute; top: -6%;
+    color: #dbe9ff; line-height: 1;
+    animation: fall linear infinite;
+    will-change: transform;
+  }
+  @keyframes fall {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+    100% { transform: translate3d(var(--drift, 30px), 118vh, 0) rotate(260deg); }
+  }
+
+  /* ---------- ёлка: лампочки ---------- */
+  .bulb { opacity: 0.35; transition: opacity 0.5s ease, filter 0.5s ease; }
+  .card.lit .bulb {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px var(--c, #ffd166));
+    animation: flicker 2.6s ease-in-out infinite;
+  }
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    45% { opacity: 0.6; }
+    60% { opacity: 0.92; }
+  }
+  .star-glow { opacity: 0.4; transition: opacity 0.9s ease; }
+  .card.lit .star-glow { opacity: 1; }
+  .tree-aura { opacity: 0.35; transition: opacity 1.1s ease; }
+  .card.lit .tree-aura { opacity: 1; }
+  .garland-line { opacity: 0.55; transition: opacity 0.8s ease; }
+  .card.lit .garland-line { opacity: 0.9; }
+
+  .led { animation: ledBlink 1.6s ease-in-out infinite; }
+  @keyframes ledBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+  .caret { animation: caretBlink 1.1s steps(2, start) infinite; }
+  @keyframes caretBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  .star { animation: twinkle 4s ease-in-out infinite; }
+  @keyframes twinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+  .char { cursor: pointer; transform-box: fill-box; transform-origin: center bottom; transition: transform 0.25s ease; }
+  .char:hover { transform: translateY(-4px); }
+  .char:focus-visible { outline: none; }
+  .char:focus-visible circle,
+  .char:focus-visible ellipse { filter: drop-shadow(0 0 6px #ffd166); }
+  #tree { cursor: pointer; }
+
+  /* ---------- кнопка ---------- */
+  .lights-btn {
+    position: absolute;
+    top: 20.6%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    border: 0;
+    cursor: pointer;
+    padding: 12px 27px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-weight: 900;
+    font-size: clamp(13px, 1.95vmin, 20px);
+    letter-spacing: 0.01em;
+    color: #2a1600;
+    white-space: nowrap;
+    background: linear-gradient(180deg, #fff3c4 0%, #ffcc52 55%, #f0a726 100%);
+    box-shadow:
+      0 10px 26px rgba(255, 190, 60, 0.35),
+      0 0 0 1px rgba(255, 255, 255, 0.35) inset,
+      0 -3px 8px rgba(160, 90, 0, 0.25) inset;
+    transition: transform 0.2s ease, box-shadow 0.3s ease, background 0.4s ease;
+  }
+  .lights-btn:hover { transform: translateX(-50%) translateY(-2px) scale(1.035); }
+  .lights-btn:active { transform: translateX(-50%) scale(0.97); }
+  .lights-btn.on {
+    color: #04220f;
+    background: linear-gradient(180deg, #d8ffe8 0%, #6ee7a8 55%, #2fbf7a 100%);
+    box-shadow:
+      0 10px 28px rgba(80, 230, 150, 0.35),
+      0 0 0 1px rgba(255, 255, 255, 0.4) inset;
+  }
+
+  /* ---------- реплики ---------- */
+  .bubble {
+    position: absolute;
+    left: 50%;
+    bottom: 11.5%;
+    z-index: 4;
+    max-width: 80%;
+    padding: 13px 22px;
+    border-radius: 18px;
+    background: rgba(12, 19, 46, 0.86);
+    border: 1px solid rgba(150, 190, 255, 0.28);
+    color: #eaf1ff;
+    font-weight: 700;
+    font-size: clamp(12px, 1.9vmin, 19px);
+    line-height: 1.35;
+    text-align: center;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transform: translate(-50%, 14px);
+    pointer-events: none;
+    transition: opacity 0.32s ease, transform 0.32s ease;
+  }
+  .bubble.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flake, .bulb, .star, .led, .caret { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <section class="card" id="card" aria-label="Интерактивная новогодняя открытка">
+    <svg id="scene" viewBox="0 0 900 1600" xmlns="http://www.w3.org/2000/svg" role="img"
+         aria-label="Ёлка с гирляндами, снеговик-программист, лисёнок и зайчик — системные администраторы">
+      <defs>
+        <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#060a1f"/>
+          <stop offset="0.42" stop-color="#111e4a"/>
+          <stop offset="0.72" stop-color="#241a4d"/>
+          <stop offset="1" stop-color="#3a2352"/>
+        </linearGradient>
+        <radialGradient id="aurora" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#4fd1ff" stop-opacity="0.28"/>
+          <stop offset="0.55" stop-color="#7b5cff" stop-opacity="0.14"/>
+          <stop offset="1" stop-color="#7b5cff" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="moonHalo" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#ffe9a8" stop-opacity="0.55"/>
+          <stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fffbe8"/>
+          <stop offset="0.45" stop-color="#ffe08a"/>
+          <stop offset="0.75" stop-color="#ffc23d"/>
+          <stop offset="1" stop-color="#f39a2b"/>
+        </linearGradient>
+        <linearGradient id="tree1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2aa870"/><stop offset="1" stop-color="#0f6a4a"/>
+        </linearGradient>
+        <linearGradient id="tree2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#248f60"/><stop offset="1" stop-color="#0b5539"/>
+        </linearGradient>
+        <linearGradient id="tree3" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1f7d54"/><stop offset="1" stop-color="#094731"/>
+        </linearGradient>
+        <linearGradient id="tree4" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1a6b48"/><stop offset="1" stop-color="#073a28"/>
+        </linearGradient>
+        <radialGradient id="snowball" cx="0.35" cy="0.28" r="0.78">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset="0.6" stop-color="#e7f0ff"/>
+          <stop offset="1" stop-color="#b9cdf2"/>
+        </radialGradient>
+        <radialGradient id="foxFur" cx="0.35" cy="0.3" r="0.8">
+          <stop offset="0" stop-color="#ffb067"/><stop offset="1" stop-color="#ec7a2c"/>
+        </radialGradient>
+        <radialGradient id="bunnyFur" cx="0.35" cy="0.28" r="0.8">
+          <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ccdcf7"/>
+        </radialGradient>
+        <linearGradient id="groundFar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#cfe2ff"/><stop offset="1" stop-color="#9fb8e8"/>
+        </linearGradient>
+        <linearGradient id="groundNear" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f4f9ff"/><stop offset="1" stop-color="#c9daf7"/>
+        </linearGradient>
+        <radialGradient id="treeGlow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#ffd166" stop-opacity="0.5"/>
+          <stop offset="0.6" stop-color="#ff9c4a" stop-opacity="0.16"/>
+          <stop offset="1" stop-color="#ff9c4a" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="glowF" x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur stdDeviation="9" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="textShadow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#020617" flood-opacity="0.7"/>
+        </filter>
+      </defs>
+
+      <!-- фон -->
+      <rect width="900" height="1600" fill="url(#bgGrad)"/>
+      <ellipse cx="450" cy="880" rx="480" ry="540" fill="url(#aurora)"/>
+
+      <!-- звёзды -->
+      <g fill="#dce9ff">
+        <circle class="star" cx="70"  cy="150" r="1.8" style="animation-delay:-.4s"/>
+        <circle class="star" cx="140" cy="90"  r="1.2" style="animation-delay:-1.2s"/>
+        <circle class="star" cx="240" cy="60"  r="2"   style="animation-delay:-2s"/>
+        <circle class="star" cx="330" cy="118" r="1.4" style="animation-delay:-.8s"/>
+        <circle class="star" cx="600" cy="70"  r="1.6" style="animation-delay:-1.6s"/>
+        <circle class="star" cx="700" cy="156" r="1.2" style="animation-delay:-.3s"/>
+        <circle class="star" cx="840" cy="232" r="1.8" style="animation-delay:-2.4s"/>
+        <circle class="star" cx="780" cy="330" r="1.3" style="animation-delay:-1s"/>
+        <circle class="star" cx="90"  cy="300" r="1.6" style="animation-delay:-1.9s"/>
+        <circle class="star" cx="170" cy="420" r="1.1" style="animation-delay:-.6s"/>
+        <circle class="star" cx="760" cy="470" r="1.4" style="animation-delay:-2.2s"/>
+        <circle class="star" cx="830" cy="600" r="1.2" style="animation-delay:-1.1s"/>
+        <circle class="star" cx="60"  cy="620" r="1.5" style="animation-delay:-.5s"/>
+        <circle class="star" cx="740" cy="720" r="1.1" style="animation-delay:-1.7s"/>
+        <circle class="star" cx="50"  cy="800" r="1.2" style="animation-delay:-2.6s"/>
+        <circle class="star" cx="860" cy="860" r="1.3" style="animation-delay:-.9s"/>
+      </g>
+
+      <!-- луна -->
+      <g>
+        <circle cx="792" cy="96" r="92" fill="url(#moonHalo)"/>
+        <circle cx="792" cy="96" r="46" fill="#ffeaa7"/>
+        <circle cx="776" cy="82"  r="9" fill="#f0d68f" opacity=".85"/>
+        <circle cx="807" cy="110" r="6" fill="#f0d68f" opacity=".8"/>
+        <circle cx="789" cy="117" r="4" fill="#f0d68f" opacity=".7"/>
+      </g>
+
+      <!-- заголовок -->
+      <g text-anchor="middle" font-family="Nunito, 'Segoe UI', sans-serif" filter="url(#textShadow)">
+        <text x="450" y="112" font-size="25" font-weight="800" fill="#a8c4ff" letter-spacing="7">❄ 2027 ❄</text>
+        <text x="450" y="198" font-size="78" font-weight="900" fill="url(#goldText)"
+              stroke="#3a2408" stroke-width="3" paint-order="stroke" letter-spacing="1.5">С НОВЫМ</text>
+        <text x="450" y="292" font-size="86" font-weight="900" fill="url(#goldText)"
+              stroke="#3a2408" stroke-width="3" paint-order="stroke" letter-spacing="1.5">ГОДОМ!</text>
+      </g>
+
+      <!-- дальний сугроб -->
+      <path d="M-20 1424 C 180 1372 340 1402 470 1414 C 620 1428 770 1380 920 1426 L 920 1620 L -20 1620 Z"
+            fill="url(#groundFar)" opacity=".92"/>
+
+      <!-- ореол ёлки -->
+      <ellipse class="tree-aura" cx="450" cy="900" rx="380" ry="420" fill="url(#treeGlow)"/>
+
+      <!-- ЁЛКА -->
+      <g id="tree">
+        <rect x="430" y="1132" width="40" height="120" rx="12" fill="#5a3a26"/>
+        <path d="M450 448 L 542 706 Q 450 738 358 706 Z" fill="url(#tree1)"/>
+        <path d="M450 612 L 612 872 Q 450 912 288 872 Z" fill="url(#tree2)"/>
+        <path d="M450 770 L 682 1042 Q 450 1088 218 1042 Z" fill="url(#tree3)"/>
+        <path d="M450 928 L 748 1188 Q 450 1238 152 1188 Z" fill="url(#tree4)"/>
+
+        <!-- снежные кромки -->
+        <g stroke="#e8f3ff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".6">
+          <path d="M358 706 Q 450 738 542 706"/>
+          <path d="M288 872 Q 450 912 612 872"/>
+          <path d="M218 1042 Q 450 1088 682 1042"/>
+          <path d="M152 1188 Q 450 1238 748 1188"/>
+        </g>
+
+        <!-- игрушки -->
+        <g>
+          <g transform="translate(398 668)"><circle r="16" fill="#ff5d73"/><circle cx="-5" cy="-6" r="5" fill="#fff" opacity=".75"/></g>
+          <g transform="translate(492 700)"><circle r="13" fill="#5ee0ff"/><circle cx="-4" cy="-5" r="4" fill="#fff" opacity=".75"/></g>
+          <g transform="translate(360 842)"><circle r="17" fill="#ffd166"/><circle cx="-5" cy="-6" r="5" fill="#fff" opacity=".8"/></g>
+          <g transform="translate(452 870)"><circle r="12" fill="#b08bff"/><circle cx="-4" cy="-4" r="4" fill="#fff" opacity=".7"/></g>
+          <g transform="translate(548 826)"><circle r="15" fill="#ff5d73"/><circle cx="-5" cy="-5" r="4.5" fill="#fff" opacity=".75"/></g>
+          <g transform="translate(310 1008)"><circle r="15" fill="#5ee0ff"/><circle cx="-5" cy="-5" r="4.5" fill="#fff" opacity=".75"/></g>
+          <g transform="translate(410 1046)"><circle r="18" fill="#ffd166"/><circle cx="-6" cy="-6" r="5" fill="#fff" opacity=".8"/></g>
+          <g transform="translate(512 1012)"><circle r="13" fill="#7dffb2"/><circle cx="-4" cy="-5" r="4" fill="#fff" opacity=".7"/></g>
+          <g transform="translate(590 1010)"><circle r="14" fill="#ffd166"/><circle cx="-4" cy="-5" r="4" fill="#fff" opacity=".75"/></g>
+          <g transform="translate(258 1140)"><circle r="13" fill="#b08bff"/><circle cx="-4" cy="-5" r="4" fill="#fff" opacity=".7"/></g>
+          <g transform="translate(360 1170)"><circle r="15" fill="#ff5d73"/><circle cx="-5" cy="-5" r="4.5" fill="#fff" opacity=".75"/></g>
+          <g transform="translate(548 1156)"><circle r="16" fill="#5ee0ff"/><circle cx="-5" cy="-6" r="5" fill="#fff" opacity=".75"/></g>
+          <g transform="translate(636 1158)"><circle r="13" fill="#7dffb2"/><circle cx="-4" cy="-5" r="4" fill="#fff" opacity=".7"/></g>
+        </g>
+
+        <!-- гирлянды -->
+        <g fill="none">
+          <path class="garland garland-line" d="M392 628 Q 450 668 508 628" stroke="#31406e" stroke-width="2.5"/>
+          <path class="garland garland-line" d="M362 766 Q 450 820 538 766" stroke="#31406e" stroke-width="2.5"/>
+          <path class="garland garland-line" d="M338 904 Q 450 968 562 904" stroke="#31406e" stroke-width="2.5"/>
+          <path class="garland garland-line" d="M330 1050 Q 450 1120 570 1050" stroke="#31406e" stroke-width="2.5"/>
+        </g>
+
+        <!-- звезда -->
+        <g class="tree-star" transform="translate(450 448)">
+          <circle class="star-glow" r="54" fill="url(#treeGlow)"/>
+          <path d="M0 -44 L 12 -14 L 45 -14 L 18 6 L 28 39 L 0 20 L -28 39 L -18 6 L -45 -14 L -12 -14 Z"
+                fill="url(#goldText)" filter="url(#glowF)"/>
+        </g>
+      </g>
+
+      <!-- передний сугроб -->
+      <path d="M-20 1470 C 160 1428 320 1478 470 1470 C 640 1462 780 1420 920 1466 L 920 1620 L -20 1620 Z"
+            fill="url(#groundNear)"/>
+      <path d="M-20 1540 C 180 1508 330 1548 470 1540 C 650 1530 790 1508 920 1538 L 920 1620 L -20 1620 Z"
+            fill="#ffffff" opacity=".55"/>
+
+      <!-- СНЕГОВИК-ПРОГРАММИСТ -->
+      <g class="char" data-who="snowman" transform="translate(450 0)" tabindex="0" role="button"
+         aria-label="Снеговик-программист">
+        <ellipse cx="0" cy="1452" rx="122" ry="18" fill="#081029" opacity=".22"/>
+        <circle cx="0" cy="1330" r="110" fill="url(#snowball)"/>
+        <circle cx="0" cy="1188" r="80" fill="url(#snowball)"/>
+        <circle cx="0" cy="1155" r="7" fill="#2a3566"/>
+        <circle cx="0" cy="1190" r="7" fill="#2a3566"/>
+        <circle cx="0" cy="1225" r="7" fill="#2a3566"/>
+
+        <!-- шарф -->
+        <path d="M-64 1096 Q 0 1136 64 1096 L 60 1128 Q 0 1168 -60 1128 Z" fill="#e94560"/>
+        <path d="M40 1112 Q 62 1180 44 1218 L 14 1206 Q 40 1160 18 1110 Z" fill="#e94560"/>
+        <path d="M-52 1112 Q 0 1146 52 1112" stroke="#ffd166" stroke-width="4" fill="none" opacity=".85"/>
+
+        <!-- руки -->
+        <path d="M-76 1180 Q -128 1210 -108 1318" stroke="#8a5a35" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <path d="M76 1180 Q 128 1210 108 1318" stroke="#8a5a35" stroke-width="10" fill="none" stroke-linecap="round"/>
+
+        <!-- ноутбук -->
+        <g>
+          <rect x="-70" y="1236" width="140" height="88" rx="10" fill="#0e1533" stroke="#3a4a7a" stroke-width="4"/>
+          <rect x="-58" y="1246" width="116" height="68" rx="6" fill="#081026"/>
+          <text x="-48" y="1296" font-family="'Courier New', monospace" font-size="32" font-weight="700" fill="#5ef2a6">&lt;/&gt;</text>
+          <circle cx="50" cy="1258" r="4" fill="#5ef2a6"/>
+          <path d="M-86 1324 L 86 1324 L 98 1340 L -98 1340 Z" fill="#26305c" stroke="#3a4a7a" stroke-width="3"/>
+          <rect x="-14" y="1328" width="28" height="5" rx="2.5" fill="#5a6a9e"/>
+        </g>
+        <circle cx="-104" cy="1330" r="12" fill="url(#snowball)"/>
+        <circle cx="104" cy="1330" r="12" fill="url(#snowball)"/>
+
+        <!-- голова -->
+        <circle cx="0" cy="1062" r="62" fill="url(#snowball)"/>
+        <circle cx="-23" cy="1052" r="7" fill="#16204a"/>
+        <circle cx="23" cy="1052" r="7" fill="#16204a"/>
+        <circle cx="-21" cy="1049" r="2.4" fill="#fff"/>
+        <circle cx="25" cy="1049" r="2.4" fill="#fff"/>
+        <path d="M-4 1068 L 48 1078 L -2 1086 Z" fill="#ff9a3c"/>
+        <path d="M-20 1092 Q 0 1106 20 1092" stroke="#16204a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="-38" cy="1082" r="8" fill="#ffb3c1" opacity=".6"/>
+        <circle cx="38" cy="1082" r="8" fill="#ffb3c1" opacity=".6"/>
+
+        <!-- наушники -->
+        <path d="M-58 1036 A 58 58 0 0 1 58 1036" stroke="#2b3a6b" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <rect x="-72" y="1028" width="22" height="38" rx="10" fill="#2b3a6b"/>
+        <rect x="50"  y="1028" width="22" height="38" rx="10" fill="#2b3a6b"/>
+        <rect x="-66" y="1037" width="10" height="20" rx="5" fill="#5ee0ff" opacity=".7"/>
+        <rect x="56"  y="1037" width="10" height="20" rx="5" fill="#5ee0ff" opacity=".7"/>
+      </g>
+
+      <!-- ЛИСЁНОК-SYSADMIN -->
+      <g class="char" data-who="fox" transform="translate(170 0)" tabindex="0" role="button"
+         aria-label="Лисёнок, системный администратор">
+        <ellipse cx="6" cy="1454" rx="108" ry="18" fill="#081029" opacity=".22"/>
+        <g transform="rotate(14 -60 1378)">
+          <ellipse cx="-110" cy="1374" rx="58" ry="33" fill="url(#foxFur)"/>
+          <ellipse cx="-154" cy="1362" rx="27" ry="24" fill="#fff4e8"/>
+        </g>
+        <ellipse cx="0" cy="1322" rx="84" ry="106" fill="url(#foxFur)"/>
+        <ellipse cx="0" cy="1362" rx="50" ry="64" fill="#fff4e8"/>
+
+        <path d="M-56 1138 L -78 1046 Q -70 1034 -56 1046 L -10 1108 Z" fill="#f6903f"/>
+        <path d="M-80 1048 Q -72 1033 -58 1046 L -64 1060 Z" fill="#6b3a22"/>
+        <path d="M-52 1118 L -66 1068 Q -60 1062 -52 1070 L -20 1106 Z" fill="#ffd9c2"/>
+        <path d="M56 1138 L 78 1046 Q 70 1034 56 1046 L 10 1108 Z" fill="#f6903f"/>
+        <path d="M80 1048 Q 72 1033 58 1046 L 64 1060 Z" fill="#6b3a22"/>
+        <path d="M52 1118 L 66 1068 Q 60 1062 52 1070 L 20 1106 Z" fill="#ffd9c2"/>
+        <circle cx="0" cy="1174" r="74" fill="url(#foxFur)"/>
+        <circle cx="-64" cy="1196" r="16" fill="#f6903f"/>
+        <circle cx="64" cy="1196" r="16" fill="#f6903f"/>
+        <ellipse cx="0" cy="1202" rx="50" ry="40" fill="#fff4e8"/>
+        <circle cx="-26" cy="1158" r="7.5" fill="#1b2547"/>
+        <circle cx="26" cy="1158" r="7.5" fill="#1b2547"/>
+        <circle cx="-24" cy="1155" r="2.6" fill="#fff"/>
+        <circle cx="28" cy="1155" r="2.6" fill="#fff"/>
+        <path d="M-11 1192 Q 0 1206 11 1192 Q 0 1187 -11 1192 Z" fill="#1b2547"/>
+        <path d="M-18 1214 Q 0 1230 18 1214" stroke="#1b2547" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <circle cx="-48" cy="1194" r="9" fill="#ff9db0" opacity=".55"/>
+        <circle cx="48" cy="1194" r="9" fill="#ff9db0" opacity=".55"/>
+
+        <!-- сервер -->
+        <g>
+          <rect x="-66" y="1256" width="132" height="164" rx="14" fill="#101a3c" stroke="#33456f" stroke-width="4"/>
+          <rect x="-52" y="1272" width="104" height="30" rx="6" fill="#0a1230" stroke="#26345c" stroke-width="2"/>
+          <rect x="-52" y="1310" width="104" height="30" rx="6" fill="#0a1230" stroke="#26345c" stroke-width="2"/>
+          <rect x="-52" y="1348" width="104" height="30" rx="6" fill="#0a1230" stroke="#26345c" stroke-width="2"/>
+          <circle class="led" cx="-36" cy="1287" r="5" fill="#5ef2a6" style="animation-delay:-.2s"/>
+          <circle class="led" cx="-20" cy="1287" r="5" fill="#ffd166" style="animation-delay:-.9s"/>
+          <circle class="led" cx="-4"  cy="1287" r="5" fill="#5ef2a6" style="animation-delay:-1.4s"/>
+          <circle class="led" cx="-36" cy="1325" r="5" fill="#5ee0ff" style="animation-delay:-.5s"/>
+          <circle class="led" cx="-20" cy="1325" r="5" fill="#5ef2a6" style="animation-delay:-1.1s"/>
+          <circle class="led" cx="-36" cy="1363" r="5" fill="#ffd166" style="animation-delay:-.7s"/>
+          <circle class="led" cx="-20" cy="1363" r="5" fill="#5ef2a6" style="animation-delay:-1.8s"/>
+          <rect x="4" y="1284" width="36" height="6" rx="3" fill="#2a3766"/>
+          <rect x="4" y="1322" width="26" height="6" rx="3" fill="#2a3766"/>
+          <rect x="4" y="1360" width="32" height="6" rx="3" fill="#2a3766"/>
+          <circle cx="44" cy="1396" r="6" fill="#5ef2a6" opacity=".8"/>
+        </g>
+        <ellipse cx="-54" cy="1258" rx="19" ry="13" fill="url(#foxFur)"/>
+        <ellipse cx="54"  cy="1258" rx="19" ry="13" fill="url(#foxFur)"/>
+      </g>
+
+      <!-- ЗАЙЧИК-SYSADMIN -->
+      <g class="char" data-who="bunny" transform="translate(704 0)" tabindex="0" role="button"
+         aria-label="Зайчик, системный администратор">
+        <ellipse cx="0" cy="1454" rx="108" ry="18" fill="#081029" opacity=".22"/>
+        <path d="M-34 1140 C -66 1010 -48 930 -16 976 C 4 1008 -2 1090 -6 1140 Z"
+              fill="url(#bunnyFur)" stroke="#c3d6f5" stroke-width="3"/>
+        <path d="M-30 1122 C -52 1022 -40 972 -20 1002 C -8 1024 -12 1080 -16 1118 Z" fill="#ffc2d1"/>
+        <path d="M34 1140 C 66 1010 48 930 16 976 C -4 1008 2 1090 6 1140 Z"
+              fill="url(#bunnyFur)" stroke="#c3d6f5" stroke-width="3"/>
+        <path d="M30 1122 C 52 1022 40 972 20 1002 C 8 1024 12 1080 16 1118 Z" fill="#ffc2d1"/>
+
+        <ellipse cx="0" cy="1324" rx="84" ry="106" fill="url(#bunnyFur)"/>
+        <ellipse cx="0" cy="1364" rx="48" ry="60" fill="#dbe8fb"/>
+
+        <circle cx="0" cy="1178" r="72" fill="url(#bunnyFur)"/>
+        <circle cx="-26" cy="1164" r="7" fill="#1b2547"/>
+        <circle cx="26" cy="1164" r="7" fill="#1b2547"/>
+        <circle cx="-24" cy="1161" r="2.4" fill="#fff"/>
+        <circle cx="28" cy="1161" r="2.4" fill="#fff"/>
+        <path d="M-9 1196 Q 0 1204 9 1196 Q 0 1192 -9 1196 Z" fill="#ff8fa8"/>
+        <path d="M0 1204 L 0 1214" stroke="#1b2547" stroke-width="3" stroke-linecap="round"/>
+        <path d="M-14 1218 Q 0 1228 14 1218" stroke="#1b2547" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <rect x="-8" y="1214" width="7" height="13" rx="3" fill="#fff" stroke="#cddff8" stroke-width="2"/>
+        <rect x="1"  y="1214" width="7" height="13" rx="3" fill="#fff" stroke="#cddff8" stroke-width="2"/>
+        <circle cx="-46" cy="1196" r="9" fill="#ff9db0" opacity=".5"/>
+        <circle cx="46" cy="1196" r="9" fill="#ff9db0" opacity=".5"/>
+
+        <!-- терминал -->
+        <g>
+          <rect x="-72" y="1248" width="144" height="128" rx="14" fill="#0d1636" stroke="#33456f" stroke-width="4"/>
+          <rect x="-60" y="1260" width="120" height="104" rx="8" fill="#081026"/>
+          <text x="-46" y="1314" font-family="'Courier New', monospace" font-size="30" font-weight="700" fill="#5ef2a6">&gt;</text>
+          <rect class="caret" x="-22" y="1288" width="12" height="26" rx="3" fill="#5ef2a6"/>
+          <circle class="led" cx="46" cy="1360" r="4.5" fill="#5ef2a6"/>
+          <circle class="led" cx="32" cy="1360" r="4.5" fill="#ffd166" style="animation-delay:-.7s"/>
+        </g>
+        <ellipse cx="-58" cy="1262" rx="19" ry="13" fill="url(#bunnyFur)"/>
+        <ellipse cx="58"  cy="1262" rx="19" ry="13" fill="url(#bunnyFur)"/>
+      </g>
+
+      <!-- бейджи -->
+      <g text-anchor="middle" font-family="Nunito, 'Segoe UI', sans-serif">
+        <g transform="translate(170 1516)">
+          <rect x="-84" y="-27" width="168" height="54" rx="27" fill="#0b1234" opacity=".62"/>
+          <rect x="-84" y="-27" width="168" height="54" rx="27" fill="none" stroke="#8fb0ff" stroke-opacity=".3"/>
+          <text y="0" font-size="19" font-weight="900" fill="#ffffff">Лисёнок</text>
+          <text y="18" font-size="12.5" font-weight="700" fill="#9fb6e6" letter-spacing="1.5">SYSADMIN</text>
+        </g>
+        <g transform="translate(450 1516)">
+          <rect x="-94" y="-27" width="188" height="54" rx="27" fill="#0b1234" opacity=".62"/>
+          <rect x="-94" y="-27" width="188" height="54" rx="27" fill="none" stroke="#8fb0ff" stroke-opacity=".3"/>
+          <text y="0" font-size="19" font-weight="900" fill="#ffffff">Снеговик</text>
+          <text y="18" font-size="12.5" font-weight="700" fill="#9fb6e6" letter-spacing="1.5">DEVELOPER</text>
+        </g>
+        <g transform="translate(704 1516)">
+          <rect x="-84" y="-27" width="168" height="54" rx="27" fill="#0b1234" opacity=".62"/>
+          <rect x="-84" y="-27" width="168" height="54" rx="27" fill="none" stroke="#8fb0ff" stroke-opacity=".3"/>
+          <text y="0" font-size="19" font-weight="900" fill="#ffffff">Зайчик</text>
+          <text y="18" font-size="12.5" font-weight="700" fill="#9fb6e6" letter-spacing="1.5">SYSADMIN</text>
+        </g>
+      </g>
+    </svg>
+    <div class="snow" id="snow" aria-hidden="true"></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div class="bubble" id="bubble" role="status" aria-live="polite"></div>
+    <button class="lights-btn" id="lightsBtn" type="button">
+      <span class="ico">✨</span> <span class="label">Зажечь ёлку</span>
+    </button>
+  </section>
+</main>
+<script>
+const $ = (sel, root = document) => root.querySelector(sel);
+const card = $('#card');
+const bubble = $('#bubble');
+const btn = $('#lightsBtn');
+const icoEl = btn.querySelector('.ico');
+const labelEl = btn.querySelector('.label');
+const SVGNS = 'http://www.w3.org/2000/svg';
+const COLORS = ['#ffd166', '#ff5d73', '#5ee0ff', '#a98bff', '#7dffb2'];
+
+/* ---------- лампочки вдоль гирлянд ---------- */
+document.querySelectorAll('.garland').forEach((path, gi) => {
+  const len = path.getTotalLength();
+  const n = Math.max(7, Math.round(len / 34));
+  for (let i = 1; i < n; i++) {
+    const pt = path.getPointAtLength((len * i) / n);
+    const b = document.createElementNS(SVGNS, 'circle');
+    const color = COLORS[(i + gi * 2) % COLORS.length];
+    b.setAttribute('cx', pt.x.toFixed(1));
+    b.setAttribute('cy', pt.y.toFixed(1));
+    b.setAttribute('r', '7.5');
+    b.setAttribute('class', 'bulb');
+    b.style.fill = color;
+    b.style.setProperty('--c', color);
+    b.style.animationDelay = (-(i * 0.18 + gi * 0.4)).toFixed(2) + 's';
+    path.parentNode.appendChild(b);
+  }
+});
+
+/* ---------- снег ---------- */
+const snow = $('#snow');
+for (let i = 0; i < 76; i++) {
+  const f = document.createElement('span');
+  const isStar = Math.random() < 0.55;
+  f.className = 'flake';
+  f.textContent = isStar ? '❄' : '•';
+  if (!isStar) f.style.textShadow = '0 0 8px rgba(200,225,255,.9)';
+  f.style.left = (Math.random() * 100).toFixed(1) + '%';
+  f.style.fontSize = (6 + Math.random() * 13).toFixed(1) + 'px';
+  f.style.opacity = (0.3 + Math.random() * 0.65).toFixed(2);
+  f.style.animationDuration = (7 + Math.random() * 12).toFixed(1) + 's';
+  f.style.animationDelay = (-Math.random() * 18).toFixed(1) + 's';
+  f.style.setProperty('--drift', (Math.random() * 160 - 80).toFixed(0) + 'px');
+  snow.appendChild(f);
+}
+
+/* ---------- салют ---------- */
+const canvas = $('#fx');
+const ctx = canvas.getContext('2d');
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+let W = 0, H = 0;
+const parts = [];
+const FW = ['#ffd166', '#ff7a90', '#5ee0ff', '#b08bff', '#7dffb2', '#ffffff'];
+
+function fit() {
+  const r = card.getBoundingClientRect();
+  W = r.width; H = r.height;
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+fit();
+if (window.ResizeObserver) new ResizeObserver(fit).observe(card);
+window.addEventListener('resize', fit);
+
+function boom(nx, ny, color) {
+  const x = nx * W, y = ny * H;
+  const base = Math.min(W, H) / 430;
+  const n = 42 + Math.floor(Math.random() * 24);
+  for (let i = 0; i < n; i++) {
+    const a = (Math.PI * 2 * i) / n + Math.random() * 0.25;
+    const sp = (0.8 + Math.random() * 2.4) * base;
+    parts.push({
+      x, y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp,
+      life: 1,
+      decay: 0.008 + Math.random() * 0.012,
+      size: 1.4 + Math.random() * 2.2,
+      color: Math.random() < 0.3 ? '#ffffff' : color
+    });
+  }
+}
+
+function boomAt(clientX, clientY) {
+  const r = card.getBoundingClientRect();
+  boom((clientX - r.left) / r.width, (clientY - r.top) / r.height,
+       FW[Math.floor(Math.random() * FW.length)]);
+}
+
+function tick() {
+  ctx.clearRect(0, 0, W, H);
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    p.x += p.vx; p.y += p.vy;
+    p.vy += 0.045; p.vx *= 0.985; p.vy *= 0.985;
+    p.life -= p.decay;
+    if (p.life <= 0) { parts.splice(i, 1); continue; }
+    ctx.globalAlpha = Math.max(p.life, 0);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * (0.6 + p.life * 0.6), 0, 6.283);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+function celebrate() {
+  const spots = [[0.22, 0.30], [0.78, 0.26], [0.5, 0.17], [0.3, 0.46], [0.72, 0.44], [0.5, 0.35]];
+  spots.forEach((s, i) => {
+    setTimeout(() => boom(s[0], s[1], FW[i % FW.length]), i * 260);
+  });
+}
+
+/* ---------- свет ---------- */
+let lit = false;
+function setLights(on) {
+  lit = on;
+  card.classList.toggle('lit', on);
+  btn.classList.toggle('on', on);
+  icoEl.textContent = on ? '🎄' : '✨';
+  labelEl.textContent = on ? 'Ёлка горит!' : 'Зажечь ёлку';
+  if (on) celebrate();
+}
+btn.addEventListener('click', (e) => { e.stopPropagation(); setLights(!lit); });
+
+const tree = document.getElementById('tree');
+tree.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (!lit) setLights(true);
+  else boomAt(e.clientX, e.clientY);
+});
+
+/* ---------- реплики героев ---------- */
+const LINES = {
+  snowman: [
+    'Готово! Задеплоил Новый год на прод 🚀',
+    'git commit -m "праздник" — и в main ✔️',
+    'Снег — это не баг, это фича ❄️',
+    'Ёлка на React: state = «горит» 🎄'
+  ],
+  fox: [
+    'Серверы в порядке, ёлка — тоже 🖥️',
+    'Бэкап подарков сделан ✔️',
+    'Мороз — не сбой, а плановая нагрузка ❄️',
+    'Uptime Деда Мороза — 99.99% 📈'
+  ],
+  bunny: [
+    'Пинг до Деда Мороза: 12 мс 🎯',
+    'Не забудь бэкап оливье 🥗',
+    'Терминал открыт, желание — в очереди ✨',
+    'sudo загадать желание — работает 😉'
+  ]
+};
+
+let bubbleTimer;
+function say(text) {
+  bubble.textContent = text;
+  bubble.classList.add('show');
+  clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(() => bubble.classList.remove('show'), 3600);
+}
+
+document.querySelectorAll('.char').forEach((el) => {
+  const handler = (e) => {
+    e.stopPropagation();
+    const arr = LINES[el.dataset.who] || ['С Новым годом! 🎉'];
+    say(arr[Math.floor(Math.random() * arr.length)]);
+    if (e.clientX > 0) boomAt(e.clientX, e.clientY);
+  };
+  el.addEventListener('click', handler);
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handler(e); }
+  });
+});
+
+/* ---------- клик по открытке ---------- */
+card.addEventListener('click', (e) => boomAt(e.clientX, e.clientY));
+
+/* открыть сразу с включённой ёлкой: index.html#lit */
+if (location.hash === '#lit') setLights(true);
+
+</script>
+</body>
+</html>
